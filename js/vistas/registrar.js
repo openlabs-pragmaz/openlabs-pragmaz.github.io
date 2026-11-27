@@ -1,5 +1,5 @@
-import { el, pintar, campo, selector, conBoton, soltarBoton, errorEn, errorCampo, mensajeError, turnoActual, vigente } from '../ui.js?v=202611271335';
-import { cargarCatalogos, registrarAMano, opcionesRegistro } from '../datos.js?v=202611271335';
+import { el, pintar, campo, selector, conBoton, soltarBoton, errorEn, errorCampo, mensajeError, turnoActual, vigente } from '../ui.js?v=202611271435';
+import { cargarCatalogos, registrarAMano, opcionesRegistro } from '../datos.js?v=202611271435';
 
 // Registrar una iniciativa a mano (admin y facilitador; 27 nov 2026). Lo usa el equipo, no el
 // participante: las preguntas hablan de la iniciativa y de sus personas en tercera persona, y solo se

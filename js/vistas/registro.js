@@ -1,20 +1,20 @@
 import {
   el, pintar, repintar, insignia, formatoFecha, mensajeError, normalizar, turnoActual, vigente, conBoton, errorEn, avisar,
-} from '../ui.js?v=202611271335';
+} from '../ui.js?v=202611271435';
 import {
   cargarCatalogos, obtenerIniciativa, respuestasPendientesDe, consultasSinResponderDe, bitacoraDe, ayudasDe, seleccionarMvp,
   integrantesDe, cambiosEstadoDatos, nombresEquipo, otrasIniciativasDelGrupo, notasDe, historialEstados, origenRegistro,
-} from '../datos.js?v=202611271335';
+} from '../datos.js?v=202611271435';
 import {
   FORMULARIOS, textoHerramienta, textoTipo, textoArea, textoMedida, motivos,
   MODALIDAD, FRECUENCIA, esRegistroV3, escritoPorNivel, NIVELES_V3, textoEmpresa,
-} from '../etiquetas.js?v=202611271335';
-import { formulariosEdicion, sinGuardar } from './edicion.js?v=202611271335';
-import { seccionSeguimiento } from './seguimiento.js?v=202611271335';
-import { seccionIntegrantes } from './integrantes.js?v=202611271335';
-import { seccionUsoDatos } from './semaforo.js?v=202611271335';
-import { seccionEstados } from './estados.js?v=202611271335';
-import { seccionNotas } from './notas.js?v=202611271335';
+} from '../etiquetas.js?v=202611271435';
+import { formulariosEdicion, sinGuardar } from './edicion.js?v=202611271435';
+import { seccionSeguimiento } from './seguimiento.js?v=202611271435';
+import { seccionIntegrantes } from './integrantes.js?v=202611271435';
+import { seccionUsoDatos } from './semaforo.js?v=202611271435';
+import { seccionEstados } from './estados.js?v=202611271435';
+import { seccionNotas } from './notas.js?v=202611271435';
 
 const esOperador = (perfil) => perfil.rol === 'admin' || perfil.rol === 'facilitador';
 const gestionaTickets = (perfil) => esOperador(perfil) || perfil.rol === 'soporte';

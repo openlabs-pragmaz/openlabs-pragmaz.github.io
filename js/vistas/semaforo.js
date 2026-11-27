@@ -1,8 +1,8 @@
-import { el, campo, selector, conBoton, errorEn, errorCampo, mensajeError, avisar, formatoFecha } from '../ui.js?v=202611271335';
-import { cambiarEstadoDatos } from '../datos.js?v=202611271335';
+import { el, campo, selector, conBoton, errorEn, errorCampo, mensajeError, avisar, formatoFecha } from '../ui.js?v=202611271435';
+import { cambiarEstadoDatos } from '../datos.js?v=202611271435';
 import {
   SEMAFOROS, textoSemaforo, motivosSemaforo, textoTiposDatos, ORIGEN_DATOS, ENVIO_EXTERNO,
-} from '../etiquetas.js?v=202611271335';
+} from '../etiquetas.js?v=202611271435';
 
 // Semáforo de uso de datos (Registro v3). Lo ven y lo cambian admin y
 // facilitador; la base guarda cada cambio a mano con quién, cuándo y por qué.
@@ -58,7 +58,7 @@ export function seccionUsoDatos(ini, cambios, nombres, { recargar, entradas = []
     el('div', { class: 'uso-datos__cabecera' },
       el('h2', { id: 'uso-datos-titulo' }, 'Uso responsable', pastillaSemaforo(color))),
     aMano && lista.length
-      ? el('p', { class: 'texto-secundario', text: `Con las respuestas del Registro le correspondía ${textoSemaforo(calculado)}, por:` })
+      ? el('p', { class: 'texto-secundario', text: `Con las respuestas del Registro le correspondía «${textoSemaforo(calculado)}», por:` })
       : null,
     lista.length
       ? el('ul', { class: `uso-datos__motivos uso-datos__motivos--${calculado}`, 'aria-label': aMano ? 'Motivos del color calculado' : 'Por qué tiene este color' },
@@ -109,7 +109,7 @@ function formularioCambio(ini, recargar) {
     if (!motivo.value.trim()) { errorCampo(motivo, 'Escribe el motivo del cambio.'); return; }
     try {
       await conBoton(boton, 'Guardando…', () => cambiarEstadoDatos(ini.id, color.value, motivo.value.trim()));
-      avisar(`${ini.codigo} quedó en ${textoSemaforo(color.value)}.`);
+      avisar(`${ini.codigo} quedó en «${textoSemaforo(color.value)}».`);
       recargar();
     } catch (err) {
       errorEn(formulario, mensajeError(err));

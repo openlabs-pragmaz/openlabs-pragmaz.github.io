@@ -1,10 +1,10 @@
-import { el, pintar, insignia, formatoFecha, mensajeError, normalizar, campo, selector, rolesDeTabla, turnoActual, vigente } from '../ui.js?v=202611271335';
-import { cargarCatalogos, listarIniciativas, cambiosEstadoDatos, bloqueosUltimoAvance } from '../datos.js?v=202611271335';
+import { el, pintar, insignia, formatoFecha, mensajeError, normalizar, campo, selector, rolesDeTabla, turnoActual, vigente } from '../ui.js?v=202611271435';
+import { cargarCatalogos, listarIniciativas, cambiosEstadoDatos, bloqueosUltimoAvance } from '../datos.js?v=202611271435';
 import {
   textoHerramienta, textoTipo, caminoArea, unidadesIniciativa, opcionesArea, motivos, SEMAFOROS, BLOQUEOS,
   esRegistroV3, escritoPorNivel, NIVELES_V3, unidadPorClasificar, textoEmpresa,
-} from '../etiquetas.js?v=202611271335';
-import { pastillaSemaforo, notaSemaforo } from './semaforo.js?v=202611271335';
+} from '../etiquetas.js?v=202611271435';
+import { pastillaSemaforo, notaSemaforo } from './semaforo.js?v=202611271435';
 
 // Filtros de la lista: se conservan mientras dura la sesión en esta pestaña (al volver del detalle).
 const FILTROS_INICIALES = { texto: '', empresa: '', area: '', herramienta: '', tipo: '', estado: '', atencion: '', datos: '', bloqueo: '', mvp: false, desactivadas: false };
@@ -116,7 +116,7 @@ export async function vistaRegistros(contenedor, perfil, consulta, { desdeDetall
     }
     vacio.hidden = visibles > 0;
     for (const b of contenedor.querySelectorAll('.conteo-semaforo button')) {
-      b.setAttribute('aria-pressed', String(b.classList.contains(`semaforo--${filtros.datos}`)));
+      b.setAttribute('aria-pressed', String(b.dataset.valor === filtros.datos));
     }
     const n = total();
     conteo.textContent = visibles === n
@@ -160,11 +160,13 @@ function conteoSemaforo(iniciativas) {
     control.value = control.value === valor ? '' : valor;
     control.dispatchEvent(new Event('change'));
   };
-  return el('div', { class: 'conteo-semaforo', role: 'group', 'aria-label': 'Iniciativas activas por color de uso de datos; elige uno para filtrar' },
+  // Chips neutros, como los filtros: el color queda solo en el punto (27 nov 2026).
+  return el('div', { class: 'conteo-semaforo', role: 'group', 'aria-labelledby': 'conteo-semaforo-titulo' },
+    el('span', { class: 'conteo-semaforo__titulo', id: 'conteo-semaforo-titulo', text: 'Uso de datos' }),
     partes.map(([s, n]) => el('button', {
-      type: 'button', class: `semaforo semaforo--${s.valor} semaforo--boton`,
+      type: 'button', class: `chip-datos chip-datos--${s.valor}`, 'data-valor': s.valor,
       'aria-pressed': String(filtros.datos === s.valor), onclick: () => filtrar(s.valor),
-    }, `${s.texto}: ${n}`)));
+    }, `${s.texto} `, el('strong', { text: String(n) }))));
 }
 
 function cumple({ ini, porClasificar, areas, bloqueos, busqueda }, buscado, operador) {

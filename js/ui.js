@@ -1,4 +1,4 @@
-import { ZONA_HORARIA } from './config.js?v=202611271335';
+import { ZONA_HORARIA } from './config.js?v=202611271435';
 
 // Crea un elemento. El texto siempre entra como textContent (nunca innerHTML):
 // lo que escriben los participantes se muestra tal cual, sin interpretarse como HTML.

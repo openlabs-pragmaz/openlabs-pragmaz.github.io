@@ -173,12 +173,13 @@ export const NIVELES_V3 = [
 
 // ---------------------------------------------------------------- uso responsable (Registro v3)
 
-// Semáforo de uso de datos, del más restrictivo al más libre.
+// Semáforo de uso de datos, del más restrictivo al más libre. En pantalla, lo que significa cada
+// color (27 nov 2026): rojo y amarillo eran poco claros para quien no conoce el Registro v3.
 export const SEMAFOROS = [
-  { valor: 'rojo', texto: 'Rojo' },
-  { valor: 'amarillo', texto: 'Amarillo' },
-  { valor: 'verde_registro', texto: 'Verde con registro' },
-  { valor: 'verde', texto: 'Verde' },
+  { valor: 'rojo', texto: 'Revisar el uso' },
+  { valor: 'amarillo', texto: 'Usar con cuidado' },
+  { valor: 'verde_registro', texto: 'Confidencial autorizada' },
+  { valor: 'verde', texto: 'Sin riesgo' },
 ];
 export const textoSemaforo = (valor) => SEMAFOROS.find((s) => s.valor === valor)?.texto ?? 'Sin color';
 

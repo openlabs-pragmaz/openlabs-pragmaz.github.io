@@ -1,6 +1,6 @@
-import { el, pintar, avisar, mensajeError } from '../ui.js?v=202611271335';
-import { cambiarClave, cerrarSesion } from '../sesion.js?v=202611271335';
-import { CLAVE_LARGO_MINIMO } from '../config.js?v=202611271335';
+import { el, pintar, avisar, mensajeError } from '../ui.js?v=202611271435';
+import { cambiarClave, cerrarSesion } from '../sesion.js?v=202611271435';
+import { CLAVE_LARGO_MINIMO } from '../config.js?v=202611271435';
 
 // obligatoria = primer ingreso con la contraseña temporal: no hay otra pantalla disponible.
 export function vistaClave(contenedor, { obligatoria = false, alTerminar }) {

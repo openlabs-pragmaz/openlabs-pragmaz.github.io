@@ -1,5 +1,5 @@
-import { el, campo, conBoton, errorEn, errorCampo, mensajeError, avisar, formatoFecha } from '../ui.js?v=202611271335';
-import { agregarNota } from '../datos.js?v=202611271335';
+import { el, campo, conBoton, errorEn, errorCampo, mensajeError, avisar, formatoFecha } from '../ui.js?v=202611271435';
+import { agregarNota } from '../datos.js?v=202611271435';
 
 // Notas del equipo (desde el 27 nov 2026): comentarios libres sobre la iniciativa, por ejemplo la
 // revisión del Plan de presentación. Solo se agregan; no cambian el estado ni los puntos de guardado.

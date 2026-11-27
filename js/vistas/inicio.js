@@ -1,9 +1,9 @@
-import { el, pintar, ROLES, mensajeError, rolesDeTabla, turnoActual, vigente, conteoRevision, conteoConsultas } from '../ui.js?v=202611271335';
+import { el, pintar, ROLES, mensajeError, rolesDeTabla, turnoActual, vigente, conteoRevision, conteoConsultas } from '../ui.js?v=202611271435';
 import {
   cargarCatalogos, listarIniciativas, idsEnRevision, totalPendientes, contarTicketsSinResponder, bloqueosUltimoAvance,
-} from '../datos.js?v=202611271335';
-import { BLOQUEOS, unidadPorClasificar } from '../etiquetas.js?v=202611271335';
-import { interruptorTablero } from './progreso.js?v=202611271335';
+} from '../datos.js?v=202611271435';
+import { BLOQUEOS, unidadPorClasificar } from '../etiquetas.js?v=202611271435';
+import { interruptorTablero } from './progreso.js?v=202611271435';
 
 const QUE_PUEDE = {
   admin: 'Ves todas las empresas. Puedes revisar y corregir registros, resolver respuestas en revisión y mantener los catálogos.',
@@ -78,7 +78,7 @@ function necesitaAtencion(activas, cat, pendientes, consultas, operador) {
       texto: plural(sinHerramienta, 'iniciativa sin herramienta asignada', 'iniciativas sin herramienta asignada'),
       ayuda: 'Sin herramienta no tienen estado ni reciben el Avance.' },
     { n: rojas, href: '#/registros?datos=rojo', tipo: 'rojo',
-      texto: plural(rojas, 'iniciativa en rojo por uso de datos', 'iniciativas en rojo por uso de datos'),
+      texto: plural(rojas, 'iniciativa con el uso de datos por revisar', 'iniciativas con el uso de datos por revisar'),
       ayuda: 'Se conectarán a un sistema o enviarán información fuera de su área: requieren revisión de TI.' },
   ];
   return el('section', { class: 'bloque bloque--primero', 'aria-labelledby': 'atencion-titulo' },

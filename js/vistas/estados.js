@@ -1,5 +1,5 @@
-import { el, campo, selector, conBoton, errorEn, errorCampo, mensajeError, avisar, formatoFecha } from '../ui.js?v=202611271335';
-import { actualizarEstado } from '../datos.js?v=202611271335';
+import { el, campo, selector, conBoton, errorEn, errorCampo, mensajeError, avisar, formatoFecha } from '../ui.js?v=202611271435';
+import { actualizarEstado } from '../datos.js?v=202611271435';
 
 // Timeline de estados de la iniciativa (desde el 27 nov 2026): los estados de su herramienta en orden,
 // con la fecha en que llegó a cada uno. Es lo principal de la ficha; los puntos de guardado del

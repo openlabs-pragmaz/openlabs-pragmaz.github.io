@@ -1,15 +1,15 @@
 import {
   el, pintar, repintar, enfocar, insignia, formatoFecha, mensajeError, avisar, campo, selector,
   conBoton, errorCampo, errorEn, conteoRevision, turnoActual, vigente,
-} from '../ui.js?v=202611271335';
+} from '../ui.js?v=202611271435';
 import {
   cargarCatalogos, listarRevisiones, listarResueltas, iniciativasEnRevision, iniciativasDePersona,
   nombresEquipo, reintentar, resolverRevision, reabrirRevision, estadoRespuesta, actualizarIniciativa, asociarTicket,
   corregirEmpresaRegistro, corregirPuntoAvance, reemplazarConRegistro, obtenerIniciativa, agregarIntegrante,
   gruposActivosDe, quitarIntegrante, integrantesDe, descartarRegistro, crearIniciativaAparte, asociarAvance,
-} from '../datos.js?v=202611271335';
-import { FORMULARIOS, paresRespuesta, motivos, estadoConsulta } from '../etiquetas.js?v=202611271335';
-import { formulariosEdicion, sinGuardar } from './edicion.js?v=202611271335';
+} from '../datos.js?v=202611271435';
+import { FORMULARIOS, paresRespuesta, motivos, estadoConsulta } from '../etiquetas.js?v=202611271435';
+import { formulariosEdicion, sinGuardar } from './edicion.js?v=202611271435';
 
 let pestana = 'registro';
 const LIMITE_RESUELTAS = 50;

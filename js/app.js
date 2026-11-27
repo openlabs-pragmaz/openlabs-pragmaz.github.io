@@ -1,13 +1,13 @@
-import { supabase } from './cliente.js?v=202611271335';
-import { el, pintar, ROLES, mensajeError } from './ui.js?v=202611271335';
-import { cargarPerfil, perfilActual, cerrarSesion, alCerrarSesion } from './sesion.js?v=202611271335';
-import { iniciarRutas, detenerRutas } from './rutas.js?v=202611271335';
-import { olvidarCatalogos } from './datos.js?v=202611271335';
-import { olvidarFiltros } from './vistas/registros.js?v=202611271335';
-import { olvidarFiltrosConsultas } from './vistas/consultas.js?v=202611271335';
-import { olvidarFiltrosProgreso } from './vistas/progreso.js?v=202611271335';
-import { vistaLogin } from './vistas/login.js?v=202611271335';
-import { vistaClave } from './vistas/clave.js?v=202611271335';
+import { supabase } from './cliente.js?v=202611271435';
+import { el, pintar, ROLES, mensajeError } from './ui.js?v=202611271435';
+import { cargarPerfil, perfilActual, cerrarSesion, alCerrarSesion } from './sesion.js?v=202611271435';
+import { iniciarRutas, detenerRutas } from './rutas.js?v=202611271435';
+import { olvidarCatalogos } from './datos.js?v=202611271435';
+import { olvidarFiltros } from './vistas/registros.js?v=202611271435';
+import { olvidarFiltrosConsultas } from './vistas/consultas.js?v=202611271435';
+import { olvidarFiltrosProgreso } from './vistas/progreso.js?v=202611271435';
+import { vistaLogin } from './vistas/login.js?v=202611271435';
+import { vistaClave } from './vistas/clave.js?v=202611271435';
 
 const contenido = document.getElementById('contenido');
 const barra = document.getElementById('barra');

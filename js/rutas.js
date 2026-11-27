@@ -1,12 +1,12 @@
-import { el, pintar, nuevoTurno } from './ui.js?v=202611271335';
-import { vistaInicio } from './vistas/inicio.js?v=202611271335';
-import { vistaClave } from './vistas/clave.js?v=202611271335';
-import { vistaRegistros } from './vistas/registros.js?v=202611271335';
-import { vistaRegistro } from './vistas/registro.js?v=202611271335';
-import { vistaRevision } from './vistas/revision.js?v=202611271335';
-import { vistaConsultas } from './vistas/consultas.js?v=202611271335';
-import { vistaProgreso } from './vistas/progreso.js?v=202611271335';
-import { vistaRegistrar } from './vistas/registrar.js?v=202611271335';
+import { el, pintar, nuevoTurno } from './ui.js?v=202611271435';
+import { vistaInicio } from './vistas/inicio.js?v=202611271435';
+import { vistaClave } from './vistas/clave.js?v=202611271435';
+import { vistaRegistros } from './vistas/registros.js?v=202611271435';
+import { vistaRegistro } from './vistas/registro.js?v=202611271435';
+import { vistaRevision } from './vistas/revision.js?v=202611271435';
+import { vistaConsultas } from './vistas/consultas.js?v=202611271435';
+import { vistaProgreso } from './vistas/progreso.js?v=202611271435';
+import { vistaRegistrar } from './vistas/registrar.js?v=202611271435';
 
 const TODOS = ['admin', 'facilitador', 'soporte', 'observador'];
 const OPERADORES = ['admin', 'facilitador'];

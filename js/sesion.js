@@ -1,4 +1,4 @@
-import { supabase } from './cliente.js?v=202611271335';
+import { supabase } from './cliente.js?v=202611271435';
 
 // Perfil de quien usa la plataforma. El rol solo decide qué botones y menús se muestran:
 // lo que cada quien puede ver o cambiar lo decide la base (RLS).

@@ -1,5 +1,5 @@
-import { el, pintar, mensajeError } from '../ui.js?v=202611271335';
-import { iniciarSesion } from '../sesion.js?v=202611271335';
+import { el, pintar, mensajeError } from '../ui.js?v=202611271435';
+import { iniciarSesion } from '../sesion.js?v=202611271435';
 
 export function vistaLogin(contenedor, { alEntrar, aviso = null }) {
   const error = el('p', { class: 'mensaje mensaje--error', id: 'login-error', role: 'alert', hidden: true });

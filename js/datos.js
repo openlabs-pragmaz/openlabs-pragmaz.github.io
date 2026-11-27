@@ -1,4 +1,4 @@
-import { supabase } from './cliente.js?v=202611271335';
+import { supabase } from './cliente.js?v=202611271435';
 
 // Consultas a Supabase. Cada consulta devuelve solo lo que RLS deja ver a quien tiene la sesión:
 // aquí no se filtra por rol ni por empresa.

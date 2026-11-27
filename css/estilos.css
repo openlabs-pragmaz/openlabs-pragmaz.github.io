@@ -490,10 +490,13 @@ input, textarea { caret-color: var(--marca); }
   white-space: nowrap;
 }
 .semaforo::before { content: ""; flex: none; width: 0.55em; height: 0.55em; border-radius: 50%; background: currentColor; }
-.semaforo--verde { background: var(--exito-fondo); color: var(--exito); }
-.semaforo--verde_registro { background: var(--exito-fondo); color: var(--exito); box-shadow: inset 0 0 0 1px currentColor; }
+/* Los tres colores con fondos de la misma intensidad; el único borde es el de la pastilla elegida. */
+.semaforo--verde { background: #dcf5e7; color: var(--exito); }
+/* "Verde con registro" se distingue por el punto hueco, no por un borde. */
+.semaforo--verde_registro { background: #dcf5e7; color: var(--exito); }
+.semaforo--verde_registro::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .semaforo--amarillo { background: var(--atencion-fondo); color: var(--atencion); }
-.semaforo--rojo { background: var(--error-fondo); color: var(--error); }
+.semaforo--rojo { background: #fde2df; color: var(--error); }
 .semaforo--ninguno { background: var(--segmento); color: var(--texto-3); }
 .semaforo--ninguno::before { display: none; }
 .uso-datos__cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
@@ -506,12 +509,25 @@ input, textarea { caret-color: var(--marca); }
 .uso-datos__cambio { margin: 0 0 1rem; color: var(--texto); background: var(--marca-velo); border-color: var(--borde); }
 .uso-datos__historial { margin: 0.5rem 0 0; padding-left: 1.25rem; }
 .uso-datos__historial li + li { margin-top: 0.375rem; }
-.conteo-semaforo { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
-/* Cada color del conteo filtra la tabla: pastilla con borde al estar elegida. */
-.semaforo--boton { border: 0; font-family: inherit; cursor: pointer; }
-.semaforo--boton:hover { text-decoration: underline; text-underline-offset: 2px; }
-.semaforo--boton[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
-.semaforo--boton:focus-visible { outline: 2px solid var(--marca); outline-offset: 4px; }
+/* Conteo de "Uso de datos" en Registros: chips neutros como los filtros; el color va solo en el
+   punto y la elegida se marca con el azul de la marca (27 nov 2026). */
+.conteo-semaforo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1rem; }
+.conteo-semaforo__titulo { font-size: 0.8125rem; font-weight: 700; color: var(--texto-2); margin-right: 0.25rem; }
+.chip-datos {
+  display: inline-flex; align-items: center; gap: 0.45em;
+  padding: 0.25rem 0.75rem; border: 1px solid var(--borde); border-radius: 999px;
+  background: var(--superficie); color: var(--texto); font: inherit; font-size: 0.8125rem; line-height: 1.4;
+  cursor: pointer; white-space: nowrap;
+}
+.chip-datos strong { font-weight: 700; }
+.chip-datos::before { content: ""; flex: none; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--punto); }
+.chip-datos--rojo { --punto: var(--error); }
+.chip-datos--amarillo { --punto: var(--atencion-numero); }
+.chip-datos--verde, .chip-datos--verde_registro { --punto: var(--exito); }
+.chip-datos--verde_registro::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--punto); }
+.chip-datos:hover { border-color: var(--borde-control); background: var(--marca-velo); }
+.chip-datos[aria-pressed="true"] { border-color: var(--marca); background: var(--marca-niebla); color: var(--marca-profundo); box-shadow: inset 0 0 0 1px var(--marca); }
+.chip-datos:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
 .integrantes__equipo { margin: 0 0 0.25rem; }
 /* Admin y facilitador tienen un filtro más ("Uso de datos"): en escritorio, los ocho en una fila. */
 @media (min-width: 64.0625rem) {
@@ -1011,8 +1027,8 @@ input, textarea { caret-color: var(--marca); }
   /* Pantallas táctiles: los enlaces que son la acción de una fila y los de la barra tienen al menos 44px. */
   .enlace--tactil { display: inline-flex; align-items: center; min-height: 2.75rem; }
   /* Pastillas del conteo por color: el área que se toca llega a ~44px sin cambiar su tamaño visible. */
-  .semaforo--boton { position: relative; }
-  .semaforo--boton::after { content: ""; position: absolute; inset: -0.625rem -0.125rem; }
+  .chip-datos { position: relative; }
+  .chip-datos::after { content: ""; position: absolute; inset: -0.5rem -0.125rem; }
   .barra__enlace, .usuario__resumen { min-height: 2.75rem; }
   /* Acciones de texto sueltas ("Volver", "Validar el estado", "Quitar", "Soltar", las áreas de
      Progreso, los números de las tablas de Inicio): el área que se toca crece hasta ~44px sin mover
