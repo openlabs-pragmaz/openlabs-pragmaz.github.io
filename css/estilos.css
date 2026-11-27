@@ -620,6 +620,37 @@ input, textarea { caret-color: var(--marca); }
 .casilla { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
 .casilla label { cursor: pointer; padding-block: 0.5rem; }
 .casilla input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--marca); }
+/* Registrar a mano (27 nov 2026): casillas con texto largo (declaraciones) y grupos de casillas. */
+.casilla--larga { align-items: flex-start; }
+.casilla--larga input { flex: none; margin-top: 0.6rem; }
+.casilla--larga label { max-width: 48rem; }
+.grupo-casillas { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 0.125rem; }
+.grupo-casillas legend { font-weight: 600; padding: 0; margin-bottom: 0.25rem; }
+/* Títulos de sección del formulario con el tamaño de título de sección (DESIGN.md), para recorrerlo. */
+.registrar > h2 { margin: 1rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--borde); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
+.registrar > .registrar__resumen + h2, .registrar > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.registrar__intro { max-width: 70ch; }
+.registrar__resumen ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+.registrar__resumen:focus { outline: none; }
+.registrar__resumen:focus-visible { box-shadow: 0 0 0 2px var(--error); }
+.registrar__equipo { display: grid; gap: 1rem; }
+.registrar__condicion { margin-left: 1.75rem; }
+.registrar .campo input:not([type]), .registrar .campo input[type="text"], .registrar .campo input[type="email"], .registrar .campo select { max-width: 48rem; }
+/* Opciones cortas a la vista (radios): cada opción ocupa al menos 44px de alto para tocarla. */
+.grupo-opciones { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 0.375rem; }
+.grupo-opciones legend { font-weight: 600; padding: 0; margin-bottom: 0.375rem; }
+.grupo-opciones:focus { outline: none; }
+.grupo-opciones__lista { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.opcion { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 0.875rem; border: 1px solid var(--borde-control); border-radius: var(--radio); background: var(--superficie); cursor: pointer; transition: background-color var(--transicion), border-color var(--transicion); }
+.opcion:hover { background: var(--marca-velo); }
+.opcion:has(input:checked) { border-color: var(--marca); background: var(--marca-niebla); color: var(--marca-profundo); font-weight: 600; }
+.opcion:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--marca); }
+.opcion input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--marca); }
+.grupo-opciones[aria-invalid="true"] .opcion { border-color: var(--error); }
+.registrar__personas { display: grid; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
+.registrar__persona { display: grid; gap: 0.5rem; padding: 1rem 1.125rem; background: var(--pagina); border-radius: var(--radio); }
+.registrar__persona-cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.registrar__persona-titulo { margin: 0; font-weight: 700; color: var(--marca); }
 
 /* ---------------------------------------------------------------- tablas
    Cada fila es una tarjeta blanca separada 6px; el encabezado es un rótulo en mayúsculas.
@@ -878,6 +909,80 @@ input, textarea { caret-color: var(--marca); }
 .linea__fecha { margin-bottom: 0.625rem; font-weight: 700; }
 .linea__fecha .texto-secundario { font-weight: 400; }
 
+/* ---------------------------------------------------------------- estados (27 nov 2026)
+   Misma línea que el seguimiento, pero los pasos no se pulsan. El estado actual lleva anillo. */
+.linea__punto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+}
+.linea__paso--actual .linea__marca { box-shadow: 0 0 0 4px var(--marca-anillo); }
+.linea__paso--actual .linea__nombre { color: var(--marca); }
+/* Claude tiene 7 estados con nombres largos: hasta 64rem la línea va en vertical (como en el teléfono),
+   para no partir palabras. */
+.estados .linea__nombre { overflow-wrap: normal; }
+@media (max-width: 64rem) {
+  .linea--muchos { grid-auto-flow: row; grid-auto-columns: auto; --hueco: 0.25rem; }
+  .linea--muchos .linea__paso:not(:last-child)::after {
+    top: calc(0.75rem + var(--paso) / 2);
+    left: calc(0.75rem + var(--paso) / 2 - 1px);
+    width: 2px;
+    height: calc(100% + var(--hueco));
+  }
+  .linea--muchos .linea__punto { flex-direction: row; align-items: flex-start; gap: 0.75rem; padding: 0.5rem 0.75rem; text-align: left; }
+  .linea--muchos .linea__texto { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; }
+}
+.estados__cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+.estados__cabecera h2 { margin: 0; }
+.estados__formulario { display: grid; gap: 1rem; margin-bottom: 1rem; padding: 1rem 1.125rem; background: var(--pagina); border-radius: var(--radio); }
+.notas__estado { margin-left: 0.5rem; vertical-align: 1px; }
+.estados .linea { margin-bottom: 0.25rem; }
+.estados .desplegable { margin-bottom: 0; }
+.estados__cambios { display: grid; gap: 0.5rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+.estados__cambios li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: baseline; }
+.estados__fecha { font-variant-numeric: tabular-nums; color: var(--texto-2); font-size: 0.875rem; }
+
+/* ---------------------------------------------------------------- notas del equipo (27 nov 2026) */
+.notas__formulario { margin-bottom: 1.25rem; }
+.notas__formulario .acciones { margin-top: 0.75rem; }
+.notas__lista { display: grid; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
+.notas__nota { padding: 0.875rem 1.125rem; background: var(--pagina); border-radius: var(--radio); }
+.notas__nota > :last-child { margin-bottom: 0; }
+.notas__cabecera { margin-bottom: 0.375rem; color: var(--texto-2); font-size: 0.875rem; font-weight: 700; }
+
+/* ---------------------------------------------------------------- avances del programa, plegados */
+.seguimiento--plegado > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+  cursor: pointer;
+}
+.seguimiento--plegado > summary::-webkit-details-marker { display: none; }
+.seguimiento--plegado > summary::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--texto-2);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform var(--transicion);
+}
+.seguimiento--plegado[open] > summary::before { transform: rotate(45deg); }
+.seguimiento--plegado > summary { min-height: 2.75rem; }
+.seguimiento--plegado > summary .seguimiento__cabecera { flex: 1; margin: 0; align-items: center; }
+.seguimiento--plegado .seguimiento__titulo { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+/* Línea de cierre del programa, arriba de la ficha. */
+.ficha__cierre { max-width: 70ch; margin: 0 0 1rem; color: var(--texto-2); }
+.ficha__cierre strong { color: var(--texto); }
+.seguimiento--plegado > summary:hover .seguimiento__titulo { color: var(--marca); }
+.seguimiento--plegado[open] > summary { margin-bottom: 1rem; }
+
 /* ---------------------------------------------------------------- escritorio angosto: tabla compacta
    Las 8 columnas caben sin desplazamiento: menos relleno, sin anchos mínimos y los textos largos
    (correos, motivos) se parten en varias líneas. */
@@ -1005,7 +1110,8 @@ input, textarea { caret-color: var(--marca); }
     width: 2px;
     height: calc(100% + var(--hueco));
   }
-  .linea__boton { flex-direction: row; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; text-align: left; }
+  .linea__boton, .linea__punto { flex-direction: row; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; text-align: left; }
+  .estados__cambios li { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; }
   .linea__texto { align-items: flex-start; }
   .linea__avance { padding: 0.875rem 1rem; }
 }

@@ -1,18 +1,20 @@
 import {
   el, pintar, repintar, insignia, formatoFecha, mensajeError, normalizar, turnoActual, vigente, conBoton, errorEn, avisar,
-} from '../ui.js?v=202610151749';
+} from '../ui.js?v=202611271335';
 import {
   cargarCatalogos, obtenerIniciativa, respuestasPendientesDe, consultasSinResponderDe, bitacoraDe, ayudasDe, seleccionarMvp,
-  integrantesDe, cambiosEstadoDatos, nombresEquipo, otrasIniciativasDelGrupo,
-} from '../datos.js?v=202610151749';
+  integrantesDe, cambiosEstadoDatos, nombresEquipo, otrasIniciativasDelGrupo, notasDe, historialEstados, origenRegistro,
+} from '../datos.js?v=202611271335';
 import {
   FORMULARIOS, textoHerramienta, textoTipo, textoArea, textoMedida, motivos,
   MODALIDAD, FRECUENCIA, esRegistroV3, escritoPorNivel, NIVELES_V3, textoEmpresa,
-} from '../etiquetas.js?v=202610151749';
-import { formulariosEdicion, sinGuardar } from './edicion.js?v=202610151749';
-import { seccionSeguimiento } from './seguimiento.js?v=202610151749';
-import { seccionIntegrantes } from './integrantes.js?v=202610151749';
-import { seccionUsoDatos } from './semaforo.js?v=202610151749';
+} from '../etiquetas.js?v=202611271335';
+import { formulariosEdicion, sinGuardar } from './edicion.js?v=202611271335';
+import { seccionSeguimiento } from './seguimiento.js?v=202611271335';
+import { seccionIntegrantes } from './integrantes.js?v=202611271335';
+import { seccionUsoDatos } from './semaforo.js?v=202611271335';
+import { seccionEstados } from './estados.js?v=202611271335';
+import { seccionNotas } from './notas.js?v=202611271335';
 
 const esOperador = (perfil) => perfil.rol === 'admin' || perfil.rol === 'facilitador';
 const gestionaTickets = (perfil) => esOperador(perfil) || perfil.rol === 'soporte';
@@ -58,15 +60,21 @@ export async function vistaRegistro(contenedor, perfil, codigo, { recarga = fals
   const gestiona = gestionaTickets(perfil);
   // El semáforo de uso de datos solo lo ven admin y facilitador (Registro v3).
   const conSemaforo = esOperador(perfil) && Boolean(ini.estado_datos);
-  const [pendientes, consultas, seguimiento, integrantes, cambiosColor, nombresQuien] = await Promise.all([
+  // Notas e historial de estados (27 nov 2026): si fallan, solo su sección avisa.
+  let origen = null;
+  const [pendientes, consultas, seguimiento, integrantes, cambiosColor, nombresQuien, notas, historial] = await Promise.all([
     esOperador(perfil) ? respuestasPendientesDe(ini).catch(() => []) : [],
     gestiona ? consultasSinResponderDe(ini.id).catch(() => []) : [],
     Promise.all([bitacoraDe(ini.id), gestiona ? ayudasDe(ini.id).catch(() => []) : []])
       .then(([entradas, ayudas]) => ({ entradas, ayudas }), (error) => ({ error })),
     integrantesDe(ini.id).catch(() => null),
     conSemaforo ? cambiosEstadoDatos(ini.id).catch(() => null) : [],
-    conSemaforo ? nombresEquipo().catch(() => new Map()) : new Map(),
-  ]);
+    nombresEquipo().catch(() => new Map()),
+    notasDe(ini.id).catch(() => null),
+    historialEstados(ini.id).catch(() => null),
+    // Si se registró a mano, quién del equipo la cargó (solo lo ven los roles que leen las respuestas).
+    ini.registro_formulario_id ? origenRegistro(ini.registro_formulario_id).catch(() => null) : null,
+  ]).then((r) => { origen = r.pop(); return r; });
   if (!vigente(turno)) return;
   // El mismo grupo en otras iniciativas (excepción del admin). Si falla, simplemente no se avisa.
   const otras = await otrasIniciativasDelGrupo(ini.id, integrantes).catch(() => []);
@@ -96,6 +104,11 @@ export async function vistaRegistro(contenedor, perfil, codigo, { recarga = fals
       ini.estado ? insignia(ini.estado.nombre) : null,
       ini.mvp_seleccionada ? insignia('Seleccionada para MVP Day', 'mvp') : null,
     ),
+    // Desde el 27 nov 2026 el programa terminó: la ficha sigue la iniciativa con su estado y las notas;
+    // los Avances del programa quedan al final, plegados.
+    el('p', { class: 'ficha__cierre' },
+      el('strong', { text: 'El programa de capacitación terminó.' }),
+      ' Aquí se sigue la iniciativa con su estado y las notas del equipo. Sus Avances de octubre y noviembre están al final, en «Historial del programa».'),
     seccionPorAtender([
       // Desactivada: ya no se valida su etapa; solo quedan las
       // respuestas y consultas que aún esperan.
@@ -127,17 +140,21 @@ export async function vistaRegistro(contenedor, perfil, codigo, { recarga = fals
         : null,
     ]),
     mvpActivo ? seccionMvp(ini, perfil, recargar) : null,
-    seccionSeguimiento(ini, cat, { ...seguimiento, esOperador: esOperador(perfil), nombres: (integrantes ?? []).length > 1 ? nombres : null }),
+    seccionEstados(ini, cat, historial, nombresQuien, { operador: esOperador(perfil), recargar }),
+    seccionNotas(ini, notas, { operador: esOperador(perfil), recargar, estados: cat.estados }),
     perfil.eligeMvp && !mvpActivo
       ? el('p', { class: 'texto-secundario nota-mvp' }, ini.activa
         ? `MVP Day: se podrá seleccionar cuando esté "Entregada" (hoy: ${ini.estado?.nombre ?? 'sin estado'}).`
         : 'MVP Day: está desactivada, no se puede seleccionar.')
       : null,
     el('div', { class: 'columnas' },
-      seccion(enGrupo ? 'Quien llenó el Registro' : 'Persona', [
+      // Quien coordina es quien llenó el Registro (o la persona que el equipo puso primero al registrarla a mano).
+      seccion(enGrupo ? 'Coordina' : 'Persona', [
         ['Nombre', p.nombre],
         ['Correo', p.correo],
         ['Empresa', textoEmpresa(ini)],
+        origen?.origen === 'front'
+          ? ['Registrada a mano por', nombresQuien.get(origen.registrado_por) ?? 'Alguien del equipo'] : null,
         // El Registro anterior pedía el nombre de la jefatura; el v3, su correo.
         p.jefatura_nombre ? ['Jefatura', p.jefatura_nombre] : null,
         // Con semáforo, el correo de la jefatura va en "Uso responsable", junto a la autorización.
@@ -152,8 +169,8 @@ export async function vistaRegistro(contenedor, perfil, codigo, { recarga = fals
           ini.area_id && normalizar(ini.area_declarada) && normalizar(ini.area_declarada) !== normalizar(area)
             ? ['Unidad que escribió', ini.area_declarada] : null,
         ]),
+        // El estado ya va arriba (insignia y línea de Estados): aquí no se repite.
         ['Herramienta', textoHerramienta(ini)],
-        ['Estado', ini.estado?.nombre ?? '—'],
         ['Tipo', textoTipo(ini)],
         ini.modalidad ? ['Forma de trabajo', MODALIDAD[ini.modalidad] ?? ini.modalidad] : null,
         ['Registrada', formatoFecha(ini.creado_en, { conHora: true })],
@@ -174,6 +191,8 @@ export async function vistaRegistro(contenedor, perfil, codigo, { recarga = fals
       ['Valor inicial', ini.valor_antes],
       ini.frecuencia ? ['Frecuencia de la tarea', FRECUENCIA[ini.frecuencia] ?? ini.frecuencia] : null,
     ]),
+    // El programa terminó (27 nov 2026): los Avances por punto de guardado quedan como historia, plegados.
+    seccionSeguimiento(ini, cat, { ...seguimiento, esOperador: esOperador(perfil), nombres: (integrantes ?? []).length > 1 ? nombres : null, plegado: true }),
     esOperador(perfil) ? seccionEdicion(ini, cat, recargar, perfil) : null,
   );
   if (irA === 'integrantes' && !recarga) {

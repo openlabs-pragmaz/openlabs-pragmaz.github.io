@@ -1,6 +1,6 @@
-import { el, campo, conBoton, errorEn, errorCampo, mensajeError, avisar, formatoFecha, insignia } from '../ui.js?v=202610151749';
-import { agregarIntegrante, agregarIntegranteExcepcion, quitarIntegrante } from '../datos.js?v=202610151749';
-import { ROL_EQUIPO } from '../etiquetas.js?v=202610151749';
+import { el, campo, conBoton, errorEn, errorCampo, mensajeError, avisar, formatoFecha, insignia } from '../ui.js?v=202611271335';
+import { agregarIntegrante, agregarIntegranteExcepcion, quitarIntegrante } from '../datos.js?v=202611271335';
+import { ROL_EQUIPO } from '../etiquetas.js?v=202611271335';
 
 // Integrantes de la iniciativa: una iniciativa puede ser de una persona o de un
 // grupo, sin líder. Cualquier integrante envía el Avance y la Consulta; su correo identifica la
@@ -42,11 +42,10 @@ export function seccionIntegrantes(ini, integrantes, { operador, admin = false, 
       ? el('p', { class: 'integrantes__equipo' }, el('strong', { text: `Equipo «${ini.equipo_nombre}»` }),
           ini.equipo_transversal ? ' · con personas de otras áreas o de la otra empresa' : null)
       : null,
+    // Desde el 27 nov 2026 no hay tope: estar en varias iniciativas es normal, no una excepción.
     otras.length
-      ? el('div', { class: 'mensaje mensaje--atencion' },
-          el('p', { class: 'mensaje__titulo' }, otras.length === 1 ? 'Este grupo tiene otra iniciativa: ' : 'Este grupo tiene otras iniciativas: ',
-            otras.map((o, i) => [i ? ', ' : '', el('a', { class: 'enlace', href: `#/registros/${o.codigo}` }, o.codigo), ` «${o.nombre}»`])),
-          el('p', { text: 'Lo autorizó el admin como excepción. Sus Avances no se asocian solos: llegan a Revisión para elegir a cuál van.' }))
+      ? el('p', {}, otras.length === 1 ? 'Este grupo también está en otra iniciativa: ' : 'Este grupo también está en otras iniciativas: ',
+          otras.map((o, i) => [i ? ', ' : '', el('a', { class: 'enlace', href: `#/registros/${o.codigo}` }, o.codigo), ` «${o.nombre}»`]), '.')
       : null,
     el('p', { class: 'texto-secundario', text: otras.length
       ? 'Cualquiera de ellos puede enviar el Avance y la Consulta.'
@@ -95,8 +94,8 @@ function botonQuitar(ini, g, nombre, recargar) {
 }
 
 // Agregar con correo y nombre: para un integrante que faltó en la lista o un correo mal escrito.
-// Si ya está en otra iniciativa, la base lo rechaza; el admin puede agregarlo como excepción con una
-// nota (máximo 5 iniciativas por persona). Sus Avances llegarán a Revisión para elegir a cuál van.
+// Desde el 27 nov 2026 la base no tiene tope: se agrega aunque ya esté en otra iniciativa. El bloque
+// de excepción queda solo por si la base volviera a rechazarlo.
 function formularioAgregar(ini, recargar, admin) {
   const correo = el('input', { type: 'email', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none' });
   const nombre = el('input', { type: 'text', autocomplete: 'off' });
@@ -105,7 +104,7 @@ function formularioAgregar(ini, recargar, admin) {
   const botonExcepcion = el('button', { type: 'button', id: 'agregar-integrante-excepcion', class: 'boton boton--secundario' }, 'Agregar de todos modos (excepción)');
   const excepcion = el('div', { class: 'mensaje mensaje--atencion', hidden: true },
     el('p', { class: 'mensaje__titulo', text: 'Ya está en otra iniciativa' }),
-    el('p', { text: 'Como admin, puedes agregarlo como excepción: quedará en las dos (máximo 5 por persona) y sus Avances llegarán a Revisión para elegir a cuál van.' }),
+    el('p', { text: 'Como admin, puedes agregarlo como excepción: quedará en las dos y sus Avances llegarán a Revisión para elegir a cuál van.' }),
     campo('integrante-excepcion-nota', 'Por qué se autoriza', notaExcepcion, 'Queda guardado en el integrante con tu nombre y la fecha.'),
     el('div', { class: 'acciones' }, botonExcepcion));
   const formulario = el('form', { novalidate: true },

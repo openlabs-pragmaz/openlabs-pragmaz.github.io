@@ -1,10 +1,10 @@
-import { el, pintar, insignia, formatoFecha, mensajeError, normalizar, campo, selector, rolesDeTabla, turnoActual, vigente } from '../ui.js?v=202610151749';
-import { cargarCatalogos, listarIniciativas, cambiosEstadoDatos, bloqueosUltimoAvance } from '../datos.js?v=202610151749';
+import { el, pintar, insignia, formatoFecha, mensajeError, normalizar, campo, selector, rolesDeTabla, turnoActual, vigente } from '../ui.js?v=202611271335';
+import { cargarCatalogos, listarIniciativas, cambiosEstadoDatos, bloqueosUltimoAvance } from '../datos.js?v=202611271335';
 import {
   textoHerramienta, textoTipo, caminoArea, unidadesIniciativa, opcionesArea, motivos, SEMAFOROS, BLOQUEOS,
   esRegistroV3, escritoPorNivel, NIVELES_V3, unidadPorClasificar, textoEmpresa,
-} from '../etiquetas.js?v=202610151749';
-import { pastillaSemaforo, notaSemaforo } from './semaforo.js?v=202610151749';
+} from '../etiquetas.js?v=202611271335';
+import { pastillaSemaforo, notaSemaforo } from './semaforo.js?v=202611271335';
 
 // Filtros de la lista: se conservan mientras dura la sesión en esta pestaña (al volver del detalle).
 const FILTROS_INICIALES = { texto: '', empresa: '', area: '', herramienta: '', tipo: '', estado: '', atencion: '', datos: '', bloqueo: '', mvp: false, desactivadas: false };
@@ -125,7 +125,11 @@ export async function vistaRegistros(contenedor, perfil, consulta, { desdeDetall
   };
 
   pintar(contenedor,
-    el('h1', { text: 'Registros' }),
+    // Registrar a mano (27 nov 2026): admin y facilitador, sin depender del formulario.
+    operador
+      ? el('div', { class: 'encabezado' }, el('h1', { text: 'Registros' }),
+          el('a', { class: 'boton boton--principal', href: '#/registrar' }, 'Registrar iniciativa'))
+      : el('h1', { text: 'Registros' }),
     barraFiltros(cat, actualizar, turno, operador),
     avisoBloqueo,
     conteo,

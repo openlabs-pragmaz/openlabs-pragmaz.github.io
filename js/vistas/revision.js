@@ -1,15 +1,15 @@
 import {
   el, pintar, repintar, enfocar, insignia, formatoFecha, mensajeError, avisar, campo, selector,
   conBoton, errorCampo, errorEn, conteoRevision, turnoActual, vigente,
-} from '../ui.js?v=202610151749';
+} from '../ui.js?v=202611271335';
 import {
   cargarCatalogos, listarRevisiones, listarResueltas, iniciativasEnRevision, iniciativasDePersona,
   nombresEquipo, reintentar, resolverRevision, reabrirRevision, estadoRespuesta, actualizarIniciativa, asociarTicket,
   corregirEmpresaRegistro, corregirPuntoAvance, reemplazarConRegistro, obtenerIniciativa, agregarIntegrante,
   gruposActivosDe, quitarIntegrante, integrantesDe, descartarRegistro, crearIniciativaAparte, asociarAvance,
-} from '../datos.js?v=202610151749';
-import { FORMULARIOS, paresRespuesta, motivos, estadoConsulta } from '../etiquetas.js?v=202610151749';
-import { formulariosEdicion, sinGuardar } from './edicion.js?v=202610151749';
+} from '../datos.js?v=202611271335';
+import { FORMULARIOS, paresRespuesta, motivos, estadoConsulta } from '../etiquetas.js?v=202611271335';
+import { formulariosEdicion, sinGuardar } from './edicion.js?v=202611271335';
 
 let pestana = 'registro';
 const LIMITE_RESUELTAS = 50;
@@ -49,9 +49,11 @@ export async function vistaRevision(contenedor, perfil, { recarga = false, enfoc
   const quedan = total - 1;
 
   const quien = (r) => {
-    if (!r.resuelto_por) return 'Sin usuario: se resolvió al volver a procesarla o desde la base';
-    if (r.resuelto_por === perfil.usuarioId) return 'Tú';
-    return nombres.get(r.resuelto_por) ?? 'Otra persona del equipo';
+    // Una iniciativa aparte se resuelve al crearla: quien la autorizó es quien la resolvió.
+    const autor = r.resuelto_por ?? r.aparte_autorizado_por;
+    if (!autor) return 'Sin usuario: se resolvió al volver a procesarla o desde la base';
+    if (autor === perfil.usuarioId) return 'Tú';
+    return nombres.get(autor) ?? 'Otra persona del equipo';
   };
 
   // Pendientes separadas por formulario: un problema del Registro (datos de la
@@ -602,9 +604,9 @@ function quitarDeGrupoAnterior(r, id, quedan, recargarAqui) {
   return zona;
 }
 
-// Registro con integrantes en otra iniciativa que no es un cambio de grupo: se descarta con una nota
-// (admin o facilitador) o, si el grupo de verdad tiene otra idea, el admin lo crea como iniciativa
-// aparte (excepción; máximo 5 por persona). Las dos piden una nota, que queda guardada.
+// Registro con integrantes en otra iniciativa que no es un cambio de grupo (desde el 27 nov 2026, solo
+// el envío repetido: mismo nombre): se descarta con una nota (admin o facilitador) o, si de verdad es
+// otra idea, el admin lo crea como iniciativa aparte. Las dos piden una nota, que queda guardada.
 function descartarOAparte(r, id, quedan, esAdmin, recargarAqui) {
   const formularioNota = ({ sufijo, etiqueta, ayuda, textoBoton, clase, confirmar, accion }) => {
     const nota = el('textarea', { rows: 2, required: true });
@@ -639,7 +641,7 @@ function descartarOAparte(r, id, quedan, esAdmin, recargarAqui) {
   const aparte = esAdmin
     ? formularioNota({
         sufijo: 'aparte', etiqueta: 'Por qué se autoriza', textoBoton: 'Crear como iniciativa aparte', clase: 'boton--secundario',
-        ayuda: el('p', { class: 'texto-secundario', text: 'Excepción: crea una iniciativa nueva con este Registro y sus integrantes quedan también en la que ya tienen (máximo 5 por persona). Sus Avances ya no se asocian solos: llegarán a Revisión para elegir a cuál van.' }),
+        ayuda: el('p', { class: 'texto-secundario', text: 'Si de verdad es otra idea: crea una iniciativa nueva con este Registro y sus integrantes quedan también en la que ya tienen.' }),
         confirmar: '¿Crear una iniciativa aparte con este Registro?\n\nSus integrantes quedarán en más de una iniciativa.',
         accion: async (nota) => {
           const res = await crearIniciativaAparte(r.id, nota);
@@ -652,7 +654,7 @@ function descartarOAparte(r, id, quedan, esAdmin, recargarAqui) {
 
   return el('div', { class: 'tarjeta tarjeta--plana' },
     el('h3', { text: 'Cerrar este Registro' }),
-    el('p', { class: 'texto-secundario', text: 'Sus integrantes ya están en otra iniciativa: no se cierra con "Resolver". Elige qué pasa con él.' }),
+    el('p', { class: 'texto-secundario', text: 'Parece un envío repetido: sus integrantes ya están en otra iniciativa. No se cierra con "Resolver". Elige qué pasa con él.' }),
     el('details', { class: 'desplegable', id: `${id}-descartar-zona` }, el('summary', { text: 'Descartar este Registro' }), descartar),
     esAdmin
       ? el('details', { class: 'desplegable', id: `${id}-aparte-zona` }, el('summary', { text: 'Crear como iniciativa aparte (excepción)' }), aparte)
@@ -962,14 +964,20 @@ function tarjetaIniciativa(ini, recargar, quedan) {
 function tarjetaResuelta(r, quien, esAdmin, recargar) {
   const id = `re${r.id}`;
   let articulo;
+  // Iniciativa aparte: el motivo de entonces ("elige si reemplaza o se descarta") ya no está pendiente.
+  const motivo = r.aparte_autorizado_en
+    ? (r.motivo_revision ?? '')
+      .replace(/Ya están en la iniciativa [^:]*: elige si este Registro reemplaza sus datos o se descarta/, 'Ya estaban en otra iniciativa (se creó una aparte)')
+      .replace(/Integrantes que ya están en otras iniciativas \([^)]*\): resuélvelo con una nota/, 'Integrantes que ya estaban en otras iniciativas (se creó una aparte)')
+    : r.motivo_revision;
   articulo = el('article', { class: 'tarjeta tarjeta--revision', id: `tarjeta-${id}`, 'aria-labelledby': `${id}-titulo` },
-    cabecera(r.motivo_revision, `${id}-titulo`, codigoDe(r)),
+    cabecera(motivo, `${id}-titulo`, codigoDe(r)),
     meta(r),
     loCreado(r),
     el('dl', { class: 'datos' },
       el('dt', { text: 'Resuelta' }), el('dd', { text: formatoFecha(r.resuelto_en, { conHora: true }) }),
       el('dt', { text: 'Por' }), el('dd', { text: quien }),
-      el('dt', { text: 'Nota' }), el('dd', { class: 'texto-libre', text: r.nota_resolucion || '—' })),
+      el('dt', { text: 'Nota' }), el('dd', { class: 'texto-libre', text: r.nota_resolucion || r.aparte_nota || '—' })),
     respuestasCrudas(r, id),
     esAdmin ? reabrir(r, id, () => recargar({ foco: posicion(articulo) })) : reabrirSoloAdmin(id));
   return articulo;

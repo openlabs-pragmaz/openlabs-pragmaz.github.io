@@ -1,11 +1,12 @@
-import { el, pintar, nuevoTurno } from './ui.js?v=202610151749';
-import { vistaInicio } from './vistas/inicio.js?v=202610151749';
-import { vistaClave } from './vistas/clave.js?v=202610151749';
-import { vistaRegistros } from './vistas/registros.js?v=202610151749';
-import { vistaRegistro } from './vistas/registro.js?v=202610151749';
-import { vistaRevision } from './vistas/revision.js?v=202610151749';
-import { vistaConsultas } from './vistas/consultas.js?v=202610151749';
-import { vistaProgreso } from './vistas/progreso.js?v=202610151749';
+import { el, pintar, nuevoTurno } from './ui.js?v=202611271335';
+import { vistaInicio } from './vistas/inicio.js?v=202611271335';
+import { vistaClave } from './vistas/clave.js?v=202611271335';
+import { vistaRegistros } from './vistas/registros.js?v=202611271335';
+import { vistaRegistro } from './vistas/registro.js?v=202611271335';
+import { vistaRevision } from './vistas/revision.js?v=202611271335';
+import { vistaConsultas } from './vistas/consultas.js?v=202611271335';
+import { vistaProgreso } from './vistas/progreso.js?v=202611271335';
+import { vistaRegistrar } from './vistas/registrar.js?v=202611271335';
 
 const TODOS = ['admin', 'facilitador', 'soporte', 'observador'];
 const OPERADORES = ['admin', 'facilitador'];
@@ -25,6 +26,8 @@ const RUTAS = [
   { camino: '/registros', roles: TODOS, menu: 'Registros',
     vista: (c, perfil, _p, consulta, anterior) => vistaRegistros(c, perfil, consulta,
       { desdeDetalle: /^\/registros\/INI-\d+$/i.test(anterior ?? '') }) },
+  // Registrar una iniciativa a mano (27 nov 2026): botón en Registros.
+  { camino: '/registrar', seccion: '/registros', roles: OPERADORES, vista: (c) => vistaRegistrar(c) },
   // #/registros/INI-001?seccion=integrantes abre la ficha en Integrantes (atajo desde Revisión).
   { patron: /^\/registros\/(INI-\d+)$/i, seccion: '/registros', roles: TODOS,
     vista: (c, perfil, [codigo], consulta) => vistaRegistro(c, perfil, codigo.toUpperCase(), { seccion: consulta.get('seccion') }) },

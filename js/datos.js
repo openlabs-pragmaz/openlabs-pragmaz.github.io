@@ -1,4 +1,4 @@
-import { supabase } from './cliente.js?v=202610151749';
+import { supabase } from './cliente.js?v=202611271335';
 
 // Consultas a Supabase. Cada consulta devuelve solo lo que RLS deja ver a quien tiene la sesión:
 // aquí no se filtra por rol ni por empresa.
@@ -35,7 +35,7 @@ export async function cargarCatalogos({ forzar = false } = {}) {
     supabase.from('estado_iniciativa').select('id, track_id, nombre, orden, activo, fecha_meta').order('track_id').order('orden'),
     supabase.from('tipo_iniciativa').select('id, nombre, orden, activo').order('orden'),
     supabase.from('empresa').select('id, nombre').eq('activo', true).order('nombre'),
-    supabase.from('area').select('id, empresa_id, nombre, nivel, padre_id, activo').order('nombre'),
+    supabase.from('area').select('id, empresa_id, codigo, nombre, nivel, padre_id, activo').order('nombre'),
     supabase.from('punto_guardado').select('id, codigo, nombre, track_id, orden, activo, fecha_esperada').order('orden'),
   ]);
   for (const r of [tracks, estados, tipos, empresas, areas, puntos]) if (r.error) throw r.error;
@@ -197,6 +197,66 @@ export async function bitacoraDe(iniciativaId) {
   return data;
 }
 
+// Notas del equipo de una iniciativa, de la más nueva a la más vieja.
+export async function notasDe(iniciativaId) {
+  const { data, error } = await supabase
+    .from('iniciativa_nota').select('id, texto, autor, creado_por, creado_en, estado_id')
+    .eq('iniciativa_id', iniciativaId).order('creado_en', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+// Admin y facilitador: agrega una nota (no se edita ni se borra).
+export async function agregarNota(iniciativaId, texto) {
+  const { data, error } = await supabase.rpc('agregar_nota', { p_iniciativa_id: iniciativaId, p_texto: texto });
+  if (error) throw error;
+  return data;
+}
+
+// Opciones de empresa y de origen de los datos para "Registrar iniciativa" (admin y facilitador). Viven
+// en la base para que este repositorio público no lleve nombres de las empresas ni de sus sistemas.
+export async function opcionesRegistro() {
+  const { data, error } = await supabase.rpc('opciones_registro');
+  if (error) throw error;
+  return data;
+}
+
+// De dónde vino el Registro de una iniciativa: formulario o front (registrado_por = quién la cargó).
+export async function origenRegistro(registroId) {
+  const { data, error } = await supabase
+    .from('registro_formulario').select('origen, registrado_por').eq('id', registroId).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+// Admin y facilitador: cambia el estado y, si se escribe, deja una nota ligada a ese cambio.
+export async function actualizarEstado(iniciativaId, estadoId, nota) {
+  const { data, error } = await supabase.rpc('actualizar_estado', {
+    p_iniciativa_id: iniciativaId, p_estado_id: estadoId, p_nota: nota || null,
+  });
+  if (error) throw error;
+  return data;
+}
+
+// Historial de estados, del más viejo al más nuevo. origen: registro | avance | actual (reconstruidos
+// el 27 nov 2026) o cambio (guardado al cambiar el estado). "actual" no tiene fecha y va al final.
+export async function historialEstados(iniciativaId) {
+  const { data, error } = await supabase
+    .from('iniciativa_estado_cambio').select('id, estado_id, origen, cambiado_en, cambiado_por, bitacora_id')
+    .eq('iniciativa_id', iniciativaId)
+    .order('cambiado_en', { ascending: true, nullsFirst: false }).order('id');
+  if (error) throw error;
+  return data;
+}
+
+// Admin y facilitador: registra una iniciativa desde el front. Va por el mismo procesamiento que el
+// formulario de Registro (v3). Devuelve { id, estado, codigo, motivo }.
+export async function registrarAMano(correo, respuestas) {
+  const { data, error } = await supabase.rpc('registrar_a_mano', { p_correo: correo, p_respuestas: respuestas });
+  if (error) throw error;
+  return data;
+}
+
 // Consultas creadas por la ayuda pedida en esos Avances (solo para quien gestiona tickets).
 export async function ayudasDe(iniciativaId) {
   const { data, error } = await supabase
@@ -235,9 +295,9 @@ export async function otrasIniciativasDelGrupo(iniciativaId, integrantes) {
 }
 
 // Admin y facilitador. Si el correo no es de un participante, se crea con el nombre (obligatorio
-// en ese caso), la empresa y el área de la iniciativa. Una persona solo está en un grupo activo,
-// salvo en las iniciativas creadas aparte por el admin (máximo 5).
-// Solo el admin: agrega a alguien que ya está en otra iniciativa, con una nota (excepción; máximo 5).
+// en ese caso), la empresa y el área de la iniciativa. Desde el 27 nov 2026 no hay tope: una persona
+// puede estar en varias iniciativas activas.
+// Solo el admin, con nota (forma anterior al 27 nov; ya no hace falta para agregar a nadie).
 export async function agregarIntegranteExcepcion(iniciativaId, correo, nombre, nota) {
   const { data, error } = await supabase.rpc('agregar_integrante_excepcion', {
     p_iniciativa_id: iniciativaId, p_correo: correo, p_nombre: nombre || null, p_nota: nota,
@@ -321,7 +381,7 @@ const SELECT_RESPUESTA = `
   id, formulario, id_respuesta, enviado_en, correo, codigo_iniciativa, respuestas,
   estado_procesamiento, motivo_revision, procesado_en, resuelto_por, resuelto_en, nota_resolucion,
   empresa_corregida_id, empresa_corregida_en, reemplaza_iniciativa_id, reemplazo_en, reemplazo_aplicado_en,
-  aparte_autorizado_en, aparte_nota, descartado_en, iniciativa_elegida_id, elegida_en`;
+  aparte_autorizado_por, aparte_autorizado_en, aparte_nota, descartado_en, iniciativa_elegida_id, elegida_en`;
 
 // Respuestas pendientes o en revisión, con lo que se creó a partir de cada una.
 export async function listarRevisiones() {
@@ -490,7 +550,7 @@ export async function reemplazarConRegistro(id) {
 
 // Registro con integrantes en otra iniciativa: no se cierra con "Resolver". Descartar (admin o
 // facilitador, con nota) no crea ni cambia nada; crear aparte (solo el admin, con nota) crea su
-// iniciativa y sus integrantes quedan en varias (máximo 5; devuelve { codigo, estado, motivo }).
+// iniciativa y sus integrantes quedan en varias (sin tope desde el 27 nov 2026; devuelve { codigo, estado, motivo }).
 export async function descartarRegistro(id, nota) {
   const { data, error } = await supabase.rpc('descartar_registro', { p_id: id, p_nota: nota });
   if (error) throw error;

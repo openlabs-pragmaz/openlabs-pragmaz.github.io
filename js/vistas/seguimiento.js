@@ -1,5 +1,5 @@
-import { el, formatoFecha } from '../ui.js?v=202610151749';
-import { pregunta, estadoConsulta, textoBloqueos, textoTiposDatos, CAMBIO_EQUIPO } from '../etiquetas.js?v=202610151749';
+import { el, formatoFecha } from '../ui.js?v=202611271335';
+import { pregunta, estadoConsulta, textoBloqueos, textoTiposDatos, CAMBIO_EQUIPO } from '../etiquetas.js?v=202611271335';
 
 // Línea de tiempo del detalle: un paso por punto de guardado del track de la iniciativa
 // (Registro y luego sus sesiones). Cada Avance recibido llena su punto; al pulsar un punto
@@ -7,9 +7,17 @@ import { pregunta, estadoConsulta, textoBloqueos, textoTiposDatos, CAMBIO_EQUIPO
 //   entradas: bitácora sin las ignoradas, de la más nueva a la más vieja.
 //   ayudas: consultas creadas por esos Avances (vacío si el rol no gestiona consultas).
 //   nombres: en una iniciativa en grupo, participante_id → nombre, para decir quién envió cada Avance.
-export function seccionSeguimiento(ini, cat, { entradas = [], ayudas = [], error = null, esOperador = false, nombres = null } = {}) {
-  const titulo = el('h2', { id: 'seguimiento-titulo', text: 'Seguimiento' });
-  const seccion = (...hijos) => el('section', { class: 'tarjeta seguimiento', 'aria-labelledby': 'seguimiento-titulo' }, ...hijos);
+//   plegado: desde el 27 nov 2026 el programa terminó; la línea va al final de la ficha, cerrada,
+//   como "Avances del programa (formularios)". Al abrirla se ve igual que antes.
+export function seccionSeguimiento(ini, cat, { entradas = [], ayudas = [], error = null, esOperador = false, nombres = null, plegado = false } = {}) {
+  const titulo = plegado
+    ? el('h2', { id: 'seguimiento-titulo', class: 'seguimiento__titulo', text: 'Historial del programa' })
+    : el('h2', { id: 'seguimiento-titulo', text: 'Seguimiento' });
+  // Plegado: la cabecera (título y conteo) es el resumen del desplegable.
+  const seccion = (cabecera, ...hijos) => (plegado
+    ? el('details', { class: 'tarjeta seguimiento seguimiento--plegado' },
+        el('summary', { class: 'seguimiento__resumen' }, cabecera), ...hijos)
+    : el('section', { class: 'tarjeta seguimiento', 'aria-labelledby': 'seguimiento-titulo' }, cabecera, ...hijos));
   if (error) {
     return seccion(titulo, el('p', { class: 'mensaje mensaje--error', role: 'alert', text: 'No se pudieron cargar los avances. Vuelve a abrir la ficha en un momento.' }));
   }
@@ -145,7 +153,9 @@ export function seccionSeguimiento(ini, cat, { entradas = [], ayudas = [], error
   elegir([...puntos].reverse().find((p) => porPunto.get(p.id).length) ?? puntos[0]);
   return seccion(
     el('div', { class: 'seguimiento__cabecera' }, titulo,
-      el('p', { class: 'seguimiento__conteo', text: `${hechos} de ${puntos.length} puntos de guardado` })),
+      el(plegado ? 'span' : 'p', { class: 'seguimiento__conteo', text: plegado
+        ? `Avances de oct–nov 2026 · ${hechos} de ${puntos.length} puntos de guardado`
+        : `${hechos} de ${puntos.length} puntos de guardado` })),
     entregadaSinAvances
       ? el('p', { class: 'mensaje mensaje--atencion' },
           `Está "Entregada", pero no llegó ningún Avance de ${sesiones.map((p) => p.codigo).join(' ni de ')}. `
